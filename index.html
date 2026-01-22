@@ -1,0 +1,149 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موسوعة رفيق العالمية | هواتف وألعاب</title>
+    <style>
+        :root { --p: #00ffcc; --s: #ff0055; --bg: #050505; --card: #111; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg); color: white; line-height: 1.6; }
+
+        header { padding: 60px 20px; text-align: center; background: #000; border-bottom: 3px solid var(--p); }
+        h1 { font-size: 3rem; color: var(--p); text-shadow: 0 0 15px var(--p); }
+
+        .search-area { position: sticky; top: 0; z-index: 1000; background: rgba(5,5,5,0.95); padding: 20px; backdrop-filter: blur(10px); border-bottom: 1px solid #222; }
+        #searchInput { width: 100%; max-width: 800px; display: block; margin: 0 auto 15px; padding: 15px 25px; border-radius: 50px; border: 2px solid #333; background: #111; color: white; font-size: 1.1rem; outline: none; }
+        #searchInput:focus { border-color: var(--p); box-shadow: 0 0 20px var(--p); }
+
+        .tabs { display: flex; justify-content: center; gap: 10px; }
+        .tab { padding: 10px 20px; background: #222; border-radius: 20px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .tab.active { background: var(--s); color: white; }
+
+        .container { max-width: 1400px; margin: auto; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        
+        .card { background: var(--card); border-radius: 15px; padding: 25px; border: 1px solid #222; transition: 0.3s; position: relative; }
+        .card:hover { border-color: var(--p); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 255, 204, 0.1); }
+        .card h3 { font-size: 1.4rem; color: #fff; margin-bottom: 10px; }
+        .card .badge { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 10px; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; }
+        .badge-phone { background: var(--p); color: #000; }
+        .badge-game { background: var(--s); color: #fff; }
+        .card .info { color: #888; font-size: 0.9rem; border-top: 1px solid #222; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>RAFIK MEGA DATABASE</h1>
+    <p>الأرشيف الكامل لجميع هواتف Apple و Samsung وأساطير الألعاب في العالم</p>
+</header>
+
+<div class="search-area">
+    <input type="text" id="searchInput" placeholder="ابحث عن أي هاتف (مثلاً: iPhone 15, S24 Ultra, Note) أو أي سلسلة ألعاب...">
+    <div class="tabs">
+        <div class="tab active" data-type="all">الكل</div>
+        <div class="tab" data-type="phone">📱 الهواتف</div>
+        <div class="tab" data-type="game">🎮 الألعاب</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="grid" id="mainGrid"></div>
+</div>
+
+<script>
+const db = [];
+
+/* --- 1. توليد قائمة جميع هواتف iPhone --- */
+const iphones = ["2G", "3G", "3GS", "4", "4S", "5", "5S", "5C", "6", "6 Plus", "6S", "6S Plus", "SE", "7", "7 Plus", "8", "8 Plus", "X", "XR", "XS", "XS Max", "11", "11 Pro", "11 Pro Max", "12", "12 Mini", "12 Pro", "12 Pro Max", "13", "13 Mini", "13 Pro", "13 Pro Max", "14", "14 Plus", "14 Pro", "14 Pro Max", "15", "15 Plus", "15 Pro", "15 Pro Max", "16 Pro (قريباً)"];
+iphones.forEach(m => db.push({ type: "phone", cat: "Apple iPhone", name: "iPhone " + m }));
+
+/* --- 2. توليد جميع فئات Samsung (S, Note, A, M, Z, J) --- */
+const samSeries = [
+    { s: "Galaxy S", models: ["Ultra", "Plus", "Edge", "FE", "Standard Edition"] },
+    { s: "Galaxy Note", models: ["Ultra", "Lite", "Plus", "Edge", "Standard Edition"] },
+    { s: "Galaxy A", models: ["01", "10", "20", "30", "50", "70", "80", "11", "21", "31", "51", "71", "12", "22", "32", "52", "72", "13", "23", "33", "53", "73", "14", "24", "34", "54", "05", "15", "25", "35", "55"] },
+    { s: "Galaxy Z", models: ["Fold 1-5", "Flip 1-5"] },
+    { s: "Galaxy M", models: ["10", "20", "30", "51", "12", "32", "54"] },
+    { s: "Galaxy J", models: ["1", "2", "3", "5", "7", "Prime", "Pro"] }
+];
+
+samSeries.forEach(series => {
+    if(series.s.includes("S") || series.s.includes("Note")) {
+        for(let i=1; i<=24; i++) {
+            series.models.forEach(m => db.push({ type: "phone", cat: "Samsung " + series.s, name: `${series.s}${i} ${m}` }));
+        }
+    } else {
+        series.models.forEach(m => db.push({ type: "phone", cat: "Samsung " + series.s, name: `${series.s}${m}` }));
+    }
+});
+
+/* --- 3. توليد جميع سلاسل الألعاب في العالم --- */
+const gameSeries = [
+    "Grand Theft Auto (GTA) 1, 2, 3, VC, SA, 4, 5, 6",
+    "Call of Duty (MW, Black Ops, Warzone, Ghosts)",
+    "Assassin's Creed (Origins, Odyssey, Valhalla, Shadows)",
+    "FIFA / EA Sports FC (06, 14, 23, 24, 25)",
+    "PES / eFootball (PES 6, 2013, 2021, 2024)",
+    "God of War (1, 2, 3, Ragnarok)",
+    "Resident Evil (1-8, Village, RE4 Remake)",
+    "Need for Speed (Most Wanted, Underground, Heat, Unbound)",
+    "Red Dead Redemption (RDR1, RDR2)",
+    "Spider-Man (PS4, Miles Morales, SM 2)",
+    "The Witcher (1, 2, 3 Wild Hunt)",
+    "Batman Arkham (Asylum, City, Knight)",
+    "Mortal Kombat (11, 1, XL)",
+    "Battlefield (3, 4, 1, V, 2042)",
+    "The Last of Us (Part I, Part II)",
+    "Uncharted (1, 2, 3, 4 Thief's End)",
+    "Elden Ring, Dark Souls, Bloodborne",
+    "Cyberpunk 2077, Watch Dogs, Far Cry 1-6",
+    "Minecraft, Roblox, Fortnite, PUBG, Free Fire",
+    "Valorant, League of Legends, Dota 2",
+    "Counter-Strike (CS 1.6, CS:GO, CS2)",
+    "Tomb Raider (Lara Croft Series)",
+    "Devil May Cry, Tekken, Street Fighter",
+    "Metal Gear Solid, Hitman World of Assassination"
+];
+gameSeries.forEach(g => db.push({ type: "game", cat: "العاب عالمية", name: g }));
+
+// وظائف العرض
+const grid = document.getElementById('mainGrid');
+const search = document.getElementById('searchInput');
+const tabs = document.querySelectorAll('.tab');
+
+function render() {
+    const term = search.value.toLowerCase();
+    const activeTab = document.querySelector('.tab.active').dataset.type;
+    
+    grid.innerHTML = "";
+    
+    const filtered = db.filter(item => {
+        const matchType = activeTab === "all" || item.type === activeTab;
+        const matchSearch = item.name.toLowerCase().includes(term);
+        return matchType && matchSearch;
+    }).slice(0, 300); // عرض 300 نتيجة فقط لضمان السرعة
+
+    filtered.forEach(item => {
+        grid.innerHTML += `
+            <div class="card">
+                <span class="badge ${item.type==='phone'?'badge-phone':'badge-game'}">${item.cat}</span>
+                <h3>${item.name}</h3>
+                <div class="info">هذا العنصر جزء من الأرشيف الكامل لرفيق مهدي.</div>
+            </div>
+        `;
+    });
+}
+
+search.addEventListener('input', render);
+tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(tab => tab.classList.remove('active'));
+    t.classList.add('active');
+    render();
+}));
+
+render();
+</script>
+</body>
+</html>
